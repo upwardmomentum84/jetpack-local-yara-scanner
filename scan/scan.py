@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Title: Jetpack Local YARA Scanner
 # Author: Daniel Rodriguez (@villanovachile)
-# Version: 1.01
-VERSION = "1.01"
+# Version: 1.02
+VERSION = "1.02"
 
 import os
 import subprocess
@@ -128,7 +128,7 @@ def scan_file(file_path, rules, include_exploratory=False, show_strings=False):
     return file_path, labeled_matches
 
 
-def scan_files(rules, files, scan_dir=None, include_exploratory=False, show_strings=False):
+def scan_files(rules, files, scan_dir=None, include_exploratory=False, show_strings=False, output_to_stdout=False):
 
     """Scan files using YARA rules."""
     results = {}
@@ -155,18 +155,30 @@ def scan_files(rules, files, scan_dir=None, include_exploratory=False, show_stri
 
                 progress.update(1)
 
-    with open(LOG_FILE, 'w') as log:
+    if output_to_stdout:
+        print("\n=== Scan Results ===\n")
         for file, signatures in results.items():
-            log.write(f"{file}\n")
+            print(file)
             for signature, label, strings in signatures:
-                line = f"*{signature}" if label == "*exploratory" else signature
-                log.write(f"{line}\n")
+                line = f"[exploratory] {signature}" if label == "*exploratory" else signature
+                print(line)
                 if show_strings and strings:
                     for s in strings:
-                        log.write(f"    {s}\n")
-            log.write("\n")
+                        print(f"    {s}")
+            print()
+    else:
+        with open(LOG_FILE, 'w') as log:
+            for file, signatures in results.items():
+                log.write(f"{file}\n")
+                for signature, label, strings in signatures:
+                    line = f"[exploratory] {signature}" if label == "*exploratory" else signature
+                    log.write(f"{line}\n")
+                    if show_strings and strings:
+                        for s in strings:
+                            log.write(f"    {s}\n")
+                log.write("\n")
 
-    print(f"\nScan results saved to {LOG_FILE}")
+        print(f"\nScan results saved to {LOG_FILE}")
 
 
 def open_log_file(log_file):
@@ -189,6 +201,7 @@ def main():
     group.add_argument("-f", "--file", type=str, nargs='+', help="File(s) to scan")
     parser.add_argument("-e", "--exploratory", action="store_true", help="Include exploratory rules in addition to production")
     parser.add_argument("-s", "--show-strings", action="store_true", help="Show matched strings for each signature")
+    parser.add_argument("-o", "--stdout", action="store_true", help="Output results to screen instead of log file")
     args = parser.parse_args()
 
     if args.version:
@@ -226,8 +239,10 @@ def main():
 
     if args.exploratory:
         print("Including exploratory rules in scan.")
-    scan_files(rules, files, scan_dir, include_exploratory=args.exploratory, show_strings=args.show_strings)
-    open_log_file(LOG_FILE)
+    scan_files(rules, files, scan_dir, include_exploratory=args.exploratory, show_strings=args.show_strings, output_to_stdout=args.stdout)
+
+    if not args.stdout:
+        open_log_file(LOG_FILE)
 
     for temp_file in [COMBINED_RULES_FILE, COMPILED_RULES_FILE]:
         if os.path.exists(temp_file):

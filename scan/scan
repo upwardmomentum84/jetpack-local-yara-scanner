@@ -1,7 +1,7 @@
 #!/bin/bash
 # Title: Jetpack Local YARA Scanner Bash Loader
 # Author: Daniel Rodriguez (@villanovachile)
-# Version: 1.01
+# Version: 1.02
 
 SCAN_SCRIPT_URL="https://raw.githubusercontent.com/villanovachile/jetpack-local-yara-scanner/main/scan/scan"
 SCAN_PY_URL="https://raw.githubusercontent.com/villanovachile/jetpack-local-yara-scanner/main/scan/scan.py"
@@ -70,4 +70,6 @@ fi
 
 source $HOME/bin/scan_env/bin/activate
 python3 $HOME/bin/scan.py "$@"
-deactivate
+if type deactivate &>/dev/null; then
+    deactivate
+fi

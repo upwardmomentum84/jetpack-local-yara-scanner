@@ -65,6 +65,11 @@ Scanning files:  16%|████████████▊            | 2489/1
 
 ## Changelog
 
+#### 1.02 - 
+- Add `-o` option to output results to the console/terminal instead of a log file
+- Add more prominent label for "exploratory" matching signatures
+- Check for the deactivate function before running the deactivate function
+
 #### 1.01 -
 - Limits scans to files that are 10MB or less
 - Calculates memory usage
